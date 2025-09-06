@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bhopal Area Location Checker</title>
+<style>
+:root {
+  --primary: #3498db;
+  --primary-dark: #2980b9;
+  --success: #2ecc71;
+  --success-dark: #27ae60;
+  --warning: #f39c12;
+  --danger: #e74c3c;
+  --dark: #2c3e50;
+  --light: #ecf0f1;
+  --card-bg: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  --body-bg: linear-gradient(120deg, #e0f7fa 0%, #bbdefb 100%);
+}
+
+body { 
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; 
+  padding: 18px; 
+  max-width: 900px; 
+  margin: auto; 
+  background: var(--body-bg);
+  background-attachment: fixed;
+  color: #34495e;
+  line-height: 1.6;
+}
+
+h1 { 
+  font-size: 24px; 
+  margin-bottom: 12px; 
+  color: var(--dark);
+  text-align: center;
+  padding: 12px;
+  background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+  color: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.card { 
+  border: none; 
+  padding: 20px; 
+  border-radius: 12px; 
+  box-shadow: 0 6px 15px rgba(0,0,0,0.08); 
+  margin-bottom: 20px; 
+  background: var(--card-bg);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 15px;
+  color: var(--dark);
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--primary);
+  display: inline-block;
+}
+
+label { 
+  display: block; 
+  margin-top: 12px; 
+  font-weight: 600; 
+  color: var(--dark);
+  font-size: 14px;
+}
+
+input[type="number"] { 
+  width: 100%; 
+  padding: 10px; 
+  margin-top: 6px; 
+  box-sizing: border-box; 
+  border-radius: 8px; 
+  border: 1px solid #ddd; 
+  background-color: #f9f9f9;
+  font-size: 14px;
+  transition: border 0.3s ease;
+}
+
+input[type="number"]:focus {
+  border-color: var(--primary);
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+}
+
+button { 
+  margin-top: 10px; 
+  padding: 12px 18px; 
+  border-radius: 8px; 
+  border: none; 
+  cursor: pointer; 
+  background: linear-gradient(to right, var(--primary), var(--primary-dark));
+  color: white; 
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+button:hover { 
+  transform: translateY(-2px);
+  box-shadow: 0 6px 10px rgba(0,0,0,0.15);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+.small { 
+  font-size: 13px; 
+  color: #7f8c8d; 
+  margin-top: 8px; 
+}
+
+.ok { 
+  color: var(--success-dark); 
+  font-weight: 700; 
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(39, 174, 96, 0.1);
+}
+
+.no { 
+  color: var(--danger); 
+  font-weight: 700; 
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(231, 76, 60, 0.1);
+}
+
+.row { 
+  display: flex; 
+  gap: 12px; 
+  margin-top: 10px; 
+  align-items: center; 
+}
+
+.col { 
+  flex: 1; 
+}
+
+.center-button { 
+  background: linear-gradient(to right, var(--success), var(--success-dark));
+}
+
+.distance-box { 
+  border: none; 
+  padding: 6px 10px; 
+  border-radius: 20px; 
+  background: var(--light); 
+  font-size: 12px; 
+  color: var(--dark); 
+  margin-left: 8px; 
+  display: inline-block;
+  vertical-align: middle;
+  min-width: 0;
+  font-weight: 600;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+pre { 
+  background: #f7f7f7; 
+  padding: 12px; 
+  border-radius: 8px; 
+  overflow: auto; 
+  margin-top: 12px; 
+  color: var(--dark);
+  font-size: 13px;
+  border-left: 4px solid var(--primary);
+}
+
+#userCoords { 
+  display: none; 
+  margin-top: 12px; 
+  font-weight: 600; 
+  color: var(--primary);
+  padding: 10px;
+  background: rgba(52, 152, 219, 0.1);
+  border-radius: 8px;
+}
+
+#insideSection { 
+  display: none; 
+  padding: 30px; 
+  text-align: center; 
+  font-size: 20px; 
+  border: none;
+  border-radius: 15px; 
+  margin-top: 25px; 
+  background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+#insideSection span { 
+  display: block; 
+  margin-top: 15px; 
+  font-size: 16px; 
+  color: var(--dark); 
+}
+
+#subLocations { 
+  max-height: 300px; 
+  overflow-y: auto; 
+  margin-top: 20px; 
+  text-align: left;
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 10px;
+}
+
+.sub-location-item {
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+  transition: all 0.3s ease;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sub-location-item:hover {
+  transform: translateX(5px);
+  box-shadow: 0 5px 12px rgba(0,0,0,0.1);
+}
+
+.sub-location-name {
+  font-weight: 600;
+  flex: 1;
+}
+
+.loading { 
+  display: inline-block; 
+  width: 16px; 
+  height: 16px; 
+  border: 2px solid rgba(255,255,255,0.3); 
+  border-radius: 50%; 
+  border-top-color: #fff; 
+  animation: spin 0.5s linear infinite; 
+  margin-right: 8px; 
+  vertical-align: middle; 
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.recommended {
+  position: relative;
+  overflow: hidden;
+}
+
+.recommended::after {
+  content: "Recommended";
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: linear-gradient(45deg, var(--success), var(--success-dark));
+  color: white;
+  font-size: 10px;
+  padding: 3px 8px;
+  border-bottom-left-radius: 8px;
+  font-weight: bold;
+}
+
+.status-indicator {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+
+.status-acquiring {
+  background-color: var(--warning);
+  animation: pulse 1.5s infinite;
+}
+
+.status-ready {
+  background-color: var(--success);
+}
+
+.status-error {
+  background-color: var(--danger);
+}
+
+@keyframes pulse {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+
+.gps-info {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+  padding: 8px;
+  background: rgba(52, 152, 219, 0.1);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.accuracy-meter {
+  height: 6px;
+  border-radius: 3px;
+  margin-top: 5px;
+  background: linear-gradient(to right, var(--success), var(--warning), var(--danger));
+}
+
+.accuracy-value {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--dark);
+  width: 0%;
+  transition: width 1s ease;
+}
+
+/* Color classes for distances */
+.distance-0 { background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); }
+.distance-1 { background: linear-gradient(135deg, #f1f8e9 0%, #dcedc8 100%); }
+.distance-2 { background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%); }
+.distance-3 { background: linear-gradient(135deg, #fff9c4 0%, #fff59d 100%); }
+.distance-4 { background: linear-gradient(135deg, #ffecb3 0%, #ffd54f 100%); }
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+  .row {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .col {
+    width: 100%;
+  }
+  
+  button {
+    width: 100%;
+  }
+  
+  #insideSection {
+    padding: 20px 15px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="mainSection">
+  <h1>Bhopal Area Location Checker</h1>
+
+  <div class="card">
+    <div class="card-title">Current Location (GPS)</div>
+    <div id="status" class="small"><span class="status-indicator status-ready"></span>Ready — "Use current location" दबाएँ।</div>
+    <button id="btnUseCurrent">
+      <span id="gpsLoading" class="loading" style="display:none;"></span>
+      📍 Use current location (GPS)
+    </button>
+    <div id="userCoords"></div>
+    <div id="gpsAccuracy" style="display: none; margin-top: 10px;">
+      <div class="gps-info">
+        <span>Accuracy: <span id="accuracyValue">0</span> meters</span>
+      </div>
+      <div class="accuracy-meter">
+        <div class="accuracy-value" id="accuracyBar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Area Centers (radius editable)</div>
+    <div id="centersContainer" style="margin-top:12px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Results</div>
+    <div id="searchResult" class="small" style="margin-top:8px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Debug Information</div>
+    <pre id="debug">Ready.</pre>
+  </div>
+</div>
+
+<!-- Inside Section -->
+<div id="insideSection">
+  <strong>आप इस area के अंदर हैं! 😊</strong>
+  <span id="insideUser">User: </span>
+  <div id="subLocations"></div>
+</div>
+
+<script>
+// Haversine formula (for fallback)
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const toRad = deg => deg * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
+// Driving distance via OSRM API
+async function getDrivingDistance(lat1, lon1, lat2, lon2) {
+  const url = `https://routing.openstreetmap.de/routed-car/route/v1/driving/${lon1},${lat1};${lon2},${lat2}?overview=false&steps=true`;
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Network error');
+    const data = await response.json();
+    if (data.code === 'Ok' && data.routes.length > 0) {
+      return data.routes[0].distance / 1000; // Convert to km
+    } else {
+      throw new Error('No route found');
+    }
+  } catch (error) {
+    console.error('Error fetching driving distance:', error);
+    return haversineKm(lat1, lon1, lat2, lon2);
+  }
+}
+
+// DOM refs
+const statusEl = document.getElementById('status');
+const centersContainer = document.getElementById('centersContainer');
+const btnUseCurrent = document.getElementById('btnUseCurrent');
+const searchResultEl = document.getElementById('searchResult');
+const debugEl = document.getElementById('debug');
+const userCoordsEl = document.getElementById('userCoords');
+const insideSection = document.getElementById('insideSection');
+const insideUser = document.getElementById('insideUser');
+const subLocations = document.getElementById('subLocations');
+const gpsLoadingEl = document.getElementById('gpsLoading');
+const gpsAccuracyEl = document.getElementById('gpsAccuracy');
+const accuracyValueEl = document.getElementById('accuracyValue');
+const accuracyBarEl = document.getElementById('accuracyBar');
+
+let userLat = null;
+let userLon = null;
+let watchId = null;
+let bestAccuracy = Infinity;
+let bestCoords = null;
+
+// Centers (only Indus Town initially for confirmation)
+let centers = [
+  { name: 'Indus Town, Bhopal', lat: 23.13103, lon: 77.49097, radius: 5 }
+];
+
+// Sub-locations for Sheetal Dham (hidden until inside Indus Town)
+let subCenters = [
+  { name: 'Sheetal Dham', subLocations: [
+    { name: 'Clx1', lat: 23.123806, lon: 77.496402 },
+    { name: 'Clx2', lat: 23.123230, lon: 77.496013 },
+    { name: 'Clx3', lat: 23.122725, lon: 77.495727 },
+    { name: 'Clx4', lat: 23.122734, lon: 77.494585 },
+    { name: 'Clx5', lat: 23.122974, lon: 77.495661 },
+    { name: 'ClxA', lat: 23.124041, lon: 77.496669 }
+  ], radius: 5, useSub: true }
+];
+
+// Render centers
+function renderCenters() {
+  centersContainer.innerHTML = '';
+  centers.forEach((c, i) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `
+      <div class="col"><strong>${c.name}</strong></div>
+      <div class="col"><input type="number" step="0.1" data-index="${i}" class="centerRadius" value="${c.radius}" placeholder="Radius (km)"></div>
+      <div class="col"><button class="center-button" data-index="${i}">Check</button></div>
+    `;
+    centersContainer.appendChild(row);
+  });
+  document.querySelectorAll('.center-button').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const idx = parseInt(btn.getAttribute('data-index'));
+      updateCentersFromInput();
+      if (userLat === null || userLon === null) {
+        alert('Please set current location first.');
+        return;
+      }
+      await checkInside(userLat, userLon, centers[idx]);
+    });
+  });
+}
+
+function updateCentersFromInput() {
+  document.querySelectorAll('.centerRadius').forEach(inp => {
+    const idx = parseInt(inp.getAttribute('data-index'));
+    const val = parseFloat(inp.value);
+    if (!isNaN(val)) centers[idx].radius = val;
+  });
+}
+renderCenters();
+
+// Update accuracy meter
+function updateAccuracyMeter(accuracy) {
+  // Update text
+  accuracyValueEl.textContent = accuracy.toFixed(1);
+  
+  // Update bar (inverse - lower accuracy value is better)
+  const maxAccuracy = 100; // meters for 100% width
+  const percentage = Math.min(100, (accuracy / maxAccuracy) * 100);
+  accuracyBarEl.style.width = `${percentage}%`;
+  
+  // Change color based on accuracy
+  if (accuracy < 20) {
+    accuracyBarEl.style.background = 'var(--success)';
+  } else if (accuracy < 50) {
+    accuracyBarEl.style.background = 'var(--warning)';
+  } else {
+    accuracyBarEl.style.background = 'var(--danger)';
+  }
+}
+
+// High-accuracy GPS with 20-second delay
+btnUseCurrent.addEventListener('click', () => {
+  statusEl.innerHTML = '<span class="status-indicator status-acquiring"></span>📡 GPS से location लेने की कोशिश हो रही है...';
+  gpsLoadingEl.style.display = 'inline-block';
+  userCoordsEl.style.display = 'none'; // Hide coords initially
+  gpsAccuracyEl.style.display = 'block';
+  bestAccuracy = Infinity;
+  bestCoords = null;
+
+  if (!navigator.geolocation) {
+    statusEl.innerHTML = '<span class="status-indicator status-error"></span>❌ Browser geolocation supported नहीं है।';
+    gpsLoadingEl.style.display = 'none';
+    return;
+  }
+
+  if (watchId !== null) {
+    navigator.geolocation.clearWatch(watchId);
+  }
+
+  watchId = navigator.geolocation.watchPosition(
+    pos => {
+      const accuracy = pos.coords.accuracy;
+      updateAccuracyMeter(accuracy);
+      
+      if (accuracy < bestAccuracy) {
+        bestAccuracy = accuracy;
+        bestCoords = {
+          latitude: pos.coords.latitude,
+          longitude: pos.coords.longitude
+        };
+      }
+    },
+    err => {
+      statusEl.innerHTML = '<span class="status-indicator status-error"></span>❌ GPS error: ' + err.message + '।';
+      gpsLoadingEl.style.display = 'none';
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 20000, // 20 seconds to ensure accuracy
+      maximumAge: 0
+    }
+  );
+
+  // Stop after 20 seconds and display best coordinates
+  setTimeout(() => {
+    if (watchId !== null) {
+      navigator.geolocation.clearWatch(watchId);
+      watchId = null;
+      gpsLoadingEl.style.display = 'none';
+      if (bestCoords) {
+        userLat = bestCoords.latitude;
+        userLon = bestCoords.longitude;
+        statusEl.innerHTML = '<span class="status-indicator status-ready"></span>✅ GPS location finalized after 20 seconds.';
+        userCoordsEl.textContent = `Latitude: ${userLat.toFixed(6)}, Longitude: ${userLon.toFixed(6)}`;
+        userCoordsEl.style.display = 'block'; // Show coords after 20 seconds
+        debugEl.textContent = `Final coords: ${userLat}, ${userLon}, Accuracy: ${bestAccuracy.toFixed(1)}m`;
+      } else {
+        statusEl.innerHTML = '<span class="status-indicator status-error"></span>❌ No valid GPS data received in 20 seconds.';
+      }
+    }
+  }, 20000);
+});
+
+// Check inside center
+async function checkInside(lat, lon, center) {
+  const dist = await getDrivingDistance(lat, lon, center.lat, center.lon);
+  const inside = dist <= center.radius;
+
+  if (inside) {
+    searchResultEl.innerHTML = `<div class="ok">✅ आप ${center.name} के अंदर हैं (within ${center.radius} km)</div>`;
+    insideUser.textContent = `User: Latitude ${lat.toFixed(6)}, Longitude ${lon.toFixed(6)}`;
+    insideSection.style.display = 'block';
+
+    // Display Sheetal Dham and its sub-locations if inside Indus Town
+    if (center.name === 'Indus Town, Bhopal') {
+      let subHtml = '<strong>Sheetal Dham</strong><br>'; // Sheetal Dham name only
+      
+      // Calculate all distances first
+      const subLocDistances = [];
+      for (const sub of subCenters[0].subLocations) {
+        const subLocDist = await getDrivingDistance(lat, lon, sub.lat, sub.lon);
+        subLocDistances.push({
+          name: sub.name,
+          distance: subLocDist,
+          lat: sub.lat,
+          lon: sub.lon
+        });
+      }
+      
+      // Sort by distance (closest first)
+      subLocDistances.sort((a, b) => a.distance - b.distance);
+      
+      // Generate HTML for each sub-location with appropriate styling
+      for (let i = 0; i < subLocDistances.length; i++) {
+        const sub = subLocDistances[i];
+        const isClosest = i === 0;
+        
+        subHtml += `
+          <div class="sub-location-item ${isClosest ? 'recommended' : ''} distance-${i}">
+            <span class="sub-location-name">${sub.name}</span>
+            <span class="distance-box">${sub.distance.toFixed(3)} km</span>
+          </div>
+        `;
+      }
+      
+      subLocations.innerHTML = subHtml;
+    } else {
+      subLocations.innerHTML = '';
+    }
+    insideSection.scrollIntoView({ behavior: 'smooth' });
+  } else {
+    searchResultEl.innerHTML = `<div class="no">❌ आप ${center.name} के बाहर हैं (beyond ${center.radius} km)</div>`;
+    insideSection.style.display = 'none';
+  }
+  debugEl.textContent = `Debug: ${JSON.stringify({ lat, lon, center }, null, 2)}`;
+}
+</script>
+</body>
+</html> 
